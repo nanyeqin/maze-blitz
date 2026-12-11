@@ -55,13 +55,20 @@ def solve_maze(rows, R, C):
     de[e] = 0
     qf = [s]
     qb = [e]
+    qf_append = qf.append
+    qb_append = qb.append
     hf = 0
     hb = 0
     dfs = 0  # depth of qf frontier
     dbs = 0
     # neighbour offsets
     while hf < len(qf) and hb < len(qb):
-        if dfs <= dbs:
+        # Expand the side whose current frontier is smaller: fewer nodes to
+        # visit next, so the two searches meet sooner. Whole layers are still
+        # expanded, so the first meeting stays the shortest path: any S-E path
+        # must cross from one visited set to the other, and the meeting layer
+        # pair is minimal for the layer just expanded.
+        if len(qf) - hf <= len(qb) - hb:
             # expand forward one layer
             end = len(qf)
             nd = dfs + 1
@@ -72,7 +79,7 @@ def solve_maze(rows, R, C):
                         if de[v] >= 0:
                             return nd + de[v]
                         ds[v] = nd
-                        qf.append(v)
+                        qf_append(v)
             dfs = nd
         else:
             end = len(qb)
@@ -84,7 +91,7 @@ def solve_maze(rows, R, C):
                         if ds[v] >= 0:
                             return nd + ds[v]
                         de[v] = nd
-                        qb.append(v)
+                        qb_append(v)
             dbs = nd
     return -1
 
